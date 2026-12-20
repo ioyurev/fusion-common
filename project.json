@@ -19,7 +19,8 @@
   ],
   "categories": [
     {
-      "name": "Fusion-Common: документация и руководство",
+      "id": "docs",
+      "title": "Fusion-Common: документация и руководство",
       "patterns": [
         "README.md",
         "AGENTS.md",
@@ -27,10 +28,14 @@
       ],
       "default": false,
       "description": "Описание общей библиотеки, ролевые инструкции и лицензия GPLv3",
-      "tags": ["project", "docs"]
+      "tags": [
+        "project",
+        "docs"
+      ]
     },
     {
-      "name": "Fusion-Common: ядро термометрии, калибровок и форматов",
+      "id": "core",
+      "title": "Fusion-Common: ядро термометрии, калибровок и форматов",
       "patterns": [
         "fusion_common/*.py",
         "fusion_common/py.typed",
@@ -39,19 +44,27 @@
       ],
       "default": false,
       "description": "По-канальные модели измерений, полиморфные термопары и калибровки, кодек .fus / .fusa, утилиты сплэша, логирования и сборки",
-      "tags": ["project", "programming"]
+      "tags": [
+        "project",
+        "programming"
+      ]
     },
     {
-      "name": "Fusion-Common: модульные тесты",
+      "id": "tests",
+      "title": "Fusion-Common: модульные тесты",
       "patterns": [
         "tests/*.py"
       ],
       "default": false,
       "description": "Тесты термометрии, калибровок и круговой сериализации всех форматов",
-      "tags": ["project", "programming"]
+      "tags": [
+        "project",
+        "tests"
+      ]
     },
     {
-      "name": "Fusion-Common: сборка и среда",
+      "id": "build",
+      "title": "Fusion-Common: сборка и среда",
       "patterns": [
         "pyproject.toml",
         "mypy.ini",
@@ -63,7 +76,10 @@
       ],
       "default": false,
       "description": "Конфигурация пакета uv, линтеров, vulture и pre-commit",
-      "tags": ["project", "config"]
+      "tags": [
+        "project",
+        "config"
+      ]
     }
   ]
 }
