@@ -320,12 +320,15 @@ def show_fusion_docs(
     _ = (app_title, icon_bg_color, initial_file)
     target = _resolve_prebuilt_html("MANUAL.html", package_name)
     if target is None:
-        log.bind(package=package_name).warning("Prebuilt MANUAL.html not found")
+        log.bind(
+            package=package_name,
+            hint=f"uv run fusion-docs --package {package_name}",
+        ).warning("Prebuilt MANUAL.html not found")
         QtWidgets.QMessageBox.information(
             parent,
             "Руководство пользователя",
-            "Собранный файл MANUAL.html не найден рядом с программой.\n"
-            f"Для генерации выполните: uv run fusion-docs --package {package_name}",
+            "Файл руководства пользователя (MANUAL.html) не найден рядом с программой.\n"
+            "Переустановите программу или проверьте состав её папки.",
         )
         return
     QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(str(target)))
@@ -344,7 +347,8 @@ def show_fusion_license(
         QtWidgets.QMessageBox.information(
             parent,
             "Лицензия GNU GPL v3.0",
-            "Собранный файл LICENSE.html не найден рядом с программой.",
+            "Файл текста лицензии (LICENSE.html) не найден рядом с программой.\n"
+            "Переустановите программу или проверьте состав её папки.",
         )
         return
     QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(str(target)))

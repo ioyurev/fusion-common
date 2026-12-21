@@ -430,3 +430,68 @@ def test_sequential_log_allocation_and_retention(tmp_path: Path) -> None:
     (log_dir / LOG_SEQ_FILENAME).unlink()
     p6 = allocate_log_file(log_dir, max_retained=3, now=reset_clock)
     assert p6.name.startswith("00006_")
+
+
+def test_copy_feedback_and_missing_docs_messages(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import sys
+
+    from PySide6.QtWidgets import QApplication, QMessageBox
+
+    from fusion_common import (
+        FusionAboutDialog,
+        FusionLogViewerDialog,
+        show_fusion_docs,
+        show_fusion_license,
+    )
+    from fusion_common import docs_viewer as dv
+
+    app = QApplication.instance() or QApplication(sys.argv)
+    assert isinstance(app, QApplication)
+
+    about = FusionAboutDialog(
+        app_title="Fusion Test",
+        version_str="0.1.0",
+        description="Test app",
+        repo_slug="fusion-test",
+    )
+    try:
+        about.btn_copy.click()
+        assert about.btn_copy.text() == "Скопировано"
+        assert app.clipboard().text() == about.citation_text
+        about.btn_copy.click()
+        assert about.btn_copy.text() == "Скопировано"
+    finally:
+        about.close()
+
+    logs_dlg = FusionLogViewerDialog(app_title="Fusion Test", appdata_path=tmp_path)
+    try:
+        logs_dlg.text_edit.setPlainText("sample log line")
+        logs_dlg.btn_copy.click()
+        assert logs_dlg.btn_copy.text() == "Скопировано"
+        assert app.clipboard().text() == "sample log line"
+    finally:
+        logs_dlg.close()
+
+    captured: list[tuple[str, str]] = []
+
+    def _fake_info(
+        _parent: object, title: str, text: str
+    ) -> QMessageBox.StandardButton:
+        captured.append((title, text))
+        return QMessageBox.StandardButton.Ok
+
+    monkeypatch.setattr(dv, "_resolve_prebuilt_html", lambda _f, _p: None)
+    monkeypatch.setattr(QMessageBox, "information", _fake_info)
+
+    show_fusion_docs(app_title="Fusion Test", package_name="fusion_analysis")
+    show_fusion_license(app_title="Fusion Test")
+
+    assert len(captured) == 2
+    (_doc_title, doc_text), (_lic_title, lic_text) = captured
+    assert "MANUAL.html" in doc_text
+    assert "uv run" not in doc_text
+    assert "LICENSE.html" in lic_text
+    assert "uv run" not in lic_text

@@ -12,6 +12,12 @@ from fusion_common.calibration import (
     calculate_coefficients,
     evaluate_channel_temperature,
 )
+from fusion_common.dialogs import (
+    FusionAboutDialog,
+    FusionLogViewerDialog,
+    show_fusion_about,
+    show_fusion_logs,
+)
 from fusion_common.docs_viewer import (
     DocPage,
     build_dist_docs_html,
@@ -60,8 +66,6 @@ from fusion_common.splash import (
     ANALYSIS_ICON_BG,
     COLLECTION_ICON_BG,
     COMMON_ICON_BG,
-    FusionAboutDialog,
-    FusionLogViewerDialog,
     allocate_log_file,
     finish_startup_splash,
     generate_app_icon_svg,
@@ -74,8 +78,6 @@ from fusion_common.splash import (
     render_svg_pixmap,
     resolve_ui_icon,
     setup_fusion_logging,
-    show_fusion_about,
-    show_fusion_logs,
     show_startup_splash,
 )
 from fusion_common.thermometry import (
