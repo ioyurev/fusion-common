@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import TYPE_CHECKING
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import numpy as np
@@ -32,6 +33,9 @@ from fusion_common import (
     save_fus,
     validate_manifest_dict,
 )
+
+if TYPE_CHECKING:
+    from PySide6.QtWidgets import QApplication
 
 
 def test_thermocouple_roundtrip_vr_and_xa() -> None:
@@ -329,17 +333,17 @@ def test_icon_svg_rendering() -> None:
     svg_icon = Path(__file__).resolve().parent.parent / "assets" / "icon.svg"
     generate_app_icon_svg(COMMON_ICON_BG, svg_icon)
     assert svg_icon.exists()
-    assert "<rect" in svg_icon.read_text(encoding="utf-8")
+    raw_bytes = svg_icon.read_bytes()
+    assert b"\r\n" not in raw_bytes
+    assert "<rect" in raw_bytes.decode("utf-8")
 
 
-def test_splash_rendering_qimage(tmp_path: Path) -> None:
-    import sys
-
+def test_splash_rendering_qimage(tmp_path: Path, qapp: QApplication) -> None:
     from PySide6.QtWidgets import QApplication
 
     from fusion_common import generate_splash_png, get_pyproject_version
 
-    _app = QApplication.instance() or QApplication(sys.argv)
+    assert isinstance(qapp, QApplication)
     repo_root = Path(__file__).resolve().parents[1]  # noqa: MI001
     ver = get_pyproject_version(repo_root)
     assert ver.startswith("v0.")
@@ -435,9 +439,8 @@ def test_sequential_log_allocation_and_retention(tmp_path: Path) -> None:
 def test_copy_feedback_and_missing_docs_messages(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    qapp: QApplication,
 ) -> None:
-    import sys
-
     from PySide6.QtWidgets import QApplication, QMessageBox
 
     from fusion_common import (
@@ -448,8 +451,7 @@ def test_copy_feedback_and_missing_docs_messages(
     )
     from fusion_common import docs_viewer as dv
 
-    app = QApplication.instance() or QApplication(sys.argv)
-    assert isinstance(app, QApplication)
+    assert isinstance(qapp, QApplication)
 
     about = FusionAboutDialog(
         app_title="Fusion Test",
@@ -460,20 +462,22 @@ def test_copy_feedback_and_missing_docs_messages(
     try:
         about.btn_copy.click()
         assert about.btn_copy.text() == "Скопировано"
-        assert app.clipboard().text() == about.citation_text
+        assert qapp.clipboard().text() == about.citation_text
         about.btn_copy.click()
         assert about.btn_copy.text() == "Скопировано"
     finally:
         about.close()
+        about.deleteLater()
 
     logs_dlg = FusionLogViewerDialog(app_title="Fusion Test", appdata_path=tmp_path)
     try:
         logs_dlg.text_edit.setPlainText("sample log line")
         logs_dlg.btn_copy.click()
         assert logs_dlg.btn_copy.text() == "Скопировано"
-        assert app.clipboard().text() == "sample log line"
+        assert qapp.clipboard().text() == "sample log line"
     finally:
         logs_dlg.close()
+        logs_dlg.deleteLater()
 
     captured: list[tuple[str, str]] = []
 

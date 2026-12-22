@@ -67,7 +67,8 @@ def generate_app_icon_svg(bg_color: str, output_path: Path) -> Path:
         raw_svg.replace(marker, marker + bg_rect, 1) if marker in raw_svg else raw_svg
     )
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(merged, encoding="utf-8")
+    with output_path.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(merged)
     return output_path
 
 

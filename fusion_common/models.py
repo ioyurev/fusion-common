@@ -31,6 +31,10 @@ class OnsetStateModel(BaseModel):
     ci: int
     bi: int
     is_onset: bool = True
+    method: str = "savgol"
+    window_pts: int = 0
+    search_t1: float | None = None
+    search_t2: float | None = None
     label_enabled: bool = True
     label_time_enabled: bool = True
     label_temp_enabled: bool = False
