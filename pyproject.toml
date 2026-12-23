@@ -1,6 +1,6 @@
 [project]
 name = "fusion-common"
-version = "0.7.6"
+version = "0.7.7"
 description = "Общее ядро термометрии, калибровок, форматов файлов и сплэш-экрана для пакетов Fusion"
 authors = [{ name = "Ilya O. Yurev", email = "i.o.yurev@yandex.ru" }]
 license = { text = "GPL-3.0-or-later" }
@@ -92,3 +92,10 @@ ignore = [
 
 [tool.ruff.lint.flake8-type-checking]
 runtime-evaluated-base-classes = ["pydantic.BaseModel"]
+
+[tool.deptry.package_module_name_map]
+pyside6 = "PySide6"
+
+[tool.deptry.per_rule_ignores]
+# pyi_splash is injected at runtime by PyInstaller bootloader.
+DEP001 = ["pyi_splash"]
